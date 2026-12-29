@@ -26,8 +26,9 @@ How the file is applied (`Settings.load` and `Settings.merged`):
   (a number, a string, a list) replaces the default as a whole. So
   `"gradient"` or `"zoomRange"` must be given with all of their items, while
   `"shortcuts": { "split": ["B"] }` changes only the `split` shortcut.
-- If the file does not exist, the defaults are used. The file must be valid
-  JSON; the code does not catch a parse error.
+- If the file does not exist, the defaults are used. If it is not valid
+  JSON, it is ignored (a line saying so is printed) and the defaults are
+  used, so a stray comma cannot keep the app from opening.
 - The `project` section is only the starting point for a new take. Each take
   keeps its own copy in `project-config.json` inside its project folder, and
   that copy wins for that take.

@@ -11,10 +11,22 @@ class Settings
 
   attr_reader :app, :theme, :toolbar, :recording, :export, :editor, :render
 
-  def self.load
+  def self.load(user_file = USER_FILE)
     defaults = JSON.parse(File.read(defaults_file))
-    user = File.exist?(USER_FILE) ? JSON.parse(File.read(USER_FILE)) : {}
-    Settings.new(merged(defaults, user))
+    Settings.new(merged(defaults, user_settings(user_file)))
+  end
+
+  # A broken settings.json must not keep the app from opening: fall back
+  # to the defaults alone and say the file was ignored.
+  def self.user_settings(user_file)
+    return {} unless File.exist?(user_file)
+    parsed = JSON.parse(File.read(user_file))
+    return parsed if parsed.is_a?(Hash)
+    puts "Ignoring #{user_file}: it does not hold a JSON object; using the default settings."
+    {}
+  rescue JSON::ParserError
+    puts "Ignoring #{user_file}: it is not valid JSON; using the default settings."
+    {}
   end
 
   # Inside the app bundle the file sits in Contents/Resources.
